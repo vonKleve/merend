@@ -1,0 +1,19 @@
+# This is a Declarative Automation Bundle definition for merend.
+# The Databricks extension requires databricks.yml configuration file.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+
+bundle:
+  name: merend
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-80b67b69-d5ca.cloud.databricks.com
+
+  ## Optionally, there could be 'staging' or 'prod' targets here.
+  #
+  # prod:
+  #   workspace:
+  #     host: https://dbc-80b67b69-d5ca.cloud.databricks.com
