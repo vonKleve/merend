@@ -1,6 +1,9 @@
 from enum import Enum
 
 
+class TaskType(Enum):
+    NER = "ner"
+
 class DatasetName(Enum):
     Medmentions = "Ben10x/MedMentions-MTI881-NER"
 
@@ -34,8 +37,20 @@ def get_folder_path(folder: TaskFolder, datasubset: Datasplit):
             raise Exception(f"Invalid datasubset: {datasubset}")
 
 
-def get_file_path(folder: TaskFolder, dataset: DatasetName, datasplit: Datasplit):
-    return f"{get_folder_path(folder, datasplit)}/{get_filename(dataset, datasplit)}"
+def get_file_path(folderOrType: TaskFolder | TaskType, dataset: DatasetName, datasplit: Datasplit):
+    taskFolder = None
+    if isinstance(folderOrType, TaskFolder):
+        taskFolder = folderOrType
+    elif isinstance(folderOrType, TaskType):
+        match folderOrType:
+            case TaskType.NER:
+                taskFolder = TaskFolder.NER
+            case _:
+                raise Exception(f"Invalid task type: {folderOrType}")
+    else:
+        raise Exception(f"Invalid folder or type: {folderOrType}")
+    
+    return f"{get_folder_path(taskFolder, datasplit)}/{get_filename(dataset, datasplit)}"
 
 
 ##############################
