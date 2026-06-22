@@ -21,6 +21,9 @@ class _TaskFolder(Enum):
     LandingZone = "/Volumes/cscie222_catalog/final_project/data/landing_zone"
     NER = "/Volumes/cscie222_catalog/final_project/data/landing_zone/taskType=NER"
 
+# for autoloader usage only
+LANDING_ZONE_FOLDER = _TaskFolder.LandingZone.value
+CHECKPOINTS_FOLDER = "/Volumes/cscie222_catalog/final_project/data/_checkpoints/bronze_unified"
 
 def _task_folder_from_type(task_type: TaskType):
     match task_type:
@@ -58,12 +61,5 @@ class DataTier(Enum):
     Silver = "silver"
     Gold = "gold"
 
-def get_tablename(dataset: DatasetName, datasubset: Datasplit, tier: DataTier):
-    """
-    Tablename example: Ben10x_MedMentions-MTI881-NER_train_bronze
-    """
-    match tier:
-        case DataTier.Bronze:
-            return f"{dataset.value.replace('/', '_')}_{datasubset.value}_bronze"
-        case _:
-            raise Exception(f"Invalid set of args: dataset: {dataset}, datasubset: {datasubset}, tier: {tier}")
+class TableName(Enum):
+    BronzeAllTasks = "cscie222_catalog.final_project.bronze_all_tasks"
