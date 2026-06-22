@@ -4,10 +4,14 @@ from enum import Enum
 class DatasetName(Enum):
     Medmentions = "Ben10x/MedMentions-MTI881-NER"
 
-class DataSplitName(Enum):
+class Datasplit(Enum):
     Train = "train"
     Test = "test"
     Validation = "validation"
+
+##############################
+# File paths #
+##############################
 
 class TaskFolder(Enum):
     Data = "/Volumes/cscie222_catalog/final_project/data"
@@ -15,28 +19,35 @@ class TaskFolder(Enum):
     NER = "/Volumes/cscie222_catalog/final_project/data/landing_zone/ner"
 
 
-def get_folder_path(folder: TaskFolder, datasubset: DataSplitName):
+def get_filename(dataset: DatasetName, datasplit: Datasplit):
+    return f"{dataset.value.replace('/', '_')}_{datasplit.value}.parquet"
+
+def get_folder_path(folder: TaskFolder, datasubset: Datasplit):
     match datasubset:
-        case DataSplitName.Train:
+        case Datasplit.Train:
             return f"{folder.value}/train"
-        case DataSplitName.Test:
+        case Datasplit.Test:
             return f"{folder.value}/test"
-        case DataSplitName.Validation:
+        case Datasplit.Validation:
             return f"{folder.value}/validation"
         case _:
             raise Exception(f"Invalid datasubset: {datasubset}")
 
 
-def get_filename(dataset: DatasetName, datasplit: DataSplitName):
-    return f"{dataset.value.replace('/', '_')}_{datasplit.value}.parquet"
+def get_file_path(folder: TaskFolder, dataset: DatasetName, datasplit: Datasplit):
+    return f"{get_folder_path(folder, datasplit)}/{get_filename(dataset, datasplit)}"
 
+
+##############################
+# Tables #
+##############################
 
 class DataTier(Enum):
     Bronze = "bronze"
     Silver = "silver"
     Gold = "gold"
 
-def get_tablename(dataset: DatasetName, datasubset: DataSplitName, tier: DataTier):
+def get_tablename(dataset: DatasetName, datasubset: Datasplit, tier: DataTier):
     """
     Tablename example: Ben10x_MedMentions-MTI881-NER_train_bronze
     """
