@@ -16,41 +16,37 @@ class Datasplit(Enum):
 # File paths #
 ##############################
 
-class TaskFolder(Enum):
+class _TaskFolder(Enum):
     Data = "/Volumes/cscie222_catalog/final_project/data"
     LandingZone = "/Volumes/cscie222_catalog/final_project/data/landing_zone"
-    NER = "/Volumes/cscie222_catalog/final_project/data/landing_zone/ner"
+    NER = "/Volumes/cscie222_catalog/final_project/data/landing_zone/taskType=NER"
 
+
+def _task_folder_from_type(task_type: TaskType):
+    match task_type:
+        case TaskType.NER:
+            return _TaskFolder.NER
+        case _:
+            raise Exception(f"Invalid task type: {task_type}")
 
 def get_filename(dataset: DatasetName, datasplit: Datasplit):
     return f"{dataset.value.replace('/', '_')}_{datasplit.value}.parquet"
 
-def get_folder_path(folder: TaskFolder, datasubset: Datasplit):
+def get_folder_path(task_type: TaskType, datasubset: Datasplit):
+    folder = _task_folder_from_type(task_type)
     match datasubset:
         case Datasplit.Train:
-            return f"{folder.value}/train"
+            return f"{folder.value}/dataSplit=train"
         case Datasplit.Test:
-            return f"{folder.value}/test"
+            return f"{folder.value}/dataSplit=test"
         case Datasplit.Validation:
-            return f"{folder.value}/validation"
+            return f"{folder.value}/dataSplit=validation"
         case _:
             raise Exception(f"Invalid datasubset: {datasubset}")
 
 
-def get_file_path(folderOrType: TaskFolder | TaskType, dataset: DatasetName, datasplit: Datasplit):
-    taskFolder = None
-    if isinstance(folderOrType, TaskFolder):
-        taskFolder = folderOrType
-    elif isinstance(folderOrType, TaskType):
-        match folderOrType:
-            case TaskType.NER:
-                taskFolder = TaskFolder.NER
-            case _:
-                raise Exception(f"Invalid task type: {folderOrType}")
-    else:
-        raise Exception(f"Invalid folder or type: {folderOrType}")
-    
-    return f"{get_folder_path(taskFolder, datasplit)}/{get_filename(dataset, datasplit)}"
+def get_file_path(task_type: TaskType, dataset: DatasetName, datasplit: Datasplit):
+    return f"{get_folder_path(task_type, datasplit)}/{get_filename(dataset, datasplit)}"
 
 
 ##############################
